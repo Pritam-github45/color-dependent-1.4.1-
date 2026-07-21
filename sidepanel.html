@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WCAG 1.4.1 Color Auditor</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">1.4.1</span>
+      <div class="brand-text">
+        <h1>Color Auditor</h1>
+        <p>WCAG 2.1 SC 1.4.1 — Use of Color</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="scan-controls">
+    <div class="mode-toggle" role="tablist" aria-label="Scan mode">
+      <button id="modeCurrentBtn" class="mode-btn active" role="tab" aria-selected="true">Current Page</button>
+      <button id="modeSiteBtn" class="mode-btn" role="tab" aria-selected="false">Entire Website</button>
+    </div>
+
+    <div id="crawlSettings" class="crawl-settings hidden">
+      <div class="field-row">
+        <label for="maxDepth">Max Crawl Depth</label>
+        <input type="number" id="maxDepth" value="2" min="0" max="10" />
+      </div>
+      <div class="field-row">
+        <label for="maxPages">Maximum Pages</label>
+        <input type="number" id="maxPages" value="50" min="1" max="500" />
+      </div>
+      <div class="field-row">
+        <label for="includePatterns">Include URL Patterns</label>
+        <input type="text" id="includePatterns" placeholder="e.g. /blog/*, /docs/*" />
+      </div>
+      <div class="field-row">
+        <label for="excludePatterns">Exclude URL Patterns</label>
+        <input type="text" id="excludePatterns" placeholder="e.g. /admin/*, *.pdf" />
+      </div>
+    </div>
+
+    <div class="scan-actions">
+      <button id="scanBtn" class="btn btn-primary">Start Scan</button>
+      <button id="stopBtn" class="btn btn-secondary hidden">Stop</button>
+      <button id="rescanBtn" class="btn btn-ghost hidden">Rescan</button>
+    </div>
+
+    <div id="crawlProgress" class="crawl-progress hidden">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <div class="progress-meta">
+        <span id="progressText">Pages Scanned: 0/0</span>
+      </div>
+      <div class="progress-url" id="progressUrl">—</div>
+    </div>
+  </section>
+
+  <section id="summary" class="summary hidden">
+    <div class="summary-score">
+      <div id="scoreCircle" class="score-circle">
+        <span id="scoreValue">100</span>
+      </div>
+      <div class="score-label">Compliance Score</div>
+    </div>
+    <div class="summary-counts">
+      <button class="count-chip count-fail" data-filter="FAIL">
+        <span id="countFail">0</span><label>Errors</label>
+      </button>
+      <button class="count-chip count-warning" data-filter="WARNING">
+        <span id="countWarning">0</span><label>Warnings</label>
+      </button>
+      <button class="count-chip count-pass" data-filter="PASS">
+        <span id="countPass">0</span><label>Passed</label>
+      </button>
+      <button class="count-chip count-info" data-filter="INFO">
+        <span id="countInfo">0</span><label>Info</label>
+      </button>
+    </div>
+    <div class="summary-pages hidden" id="summaryPages">
+      Pages scanned: <span id="pagesScannedCount">0</span> · Total findings: <span id="totalFindingsCount">0</span>
+    </div>
+  </section>
+
+  <nav id="reportTabs" class="report-tabs hidden" aria-label="Report sections">
+    <button class="report-tab active" data-tab="errors">Errors</button>
+    <button class="report-tab" data-tab="warnings">Warnings</button>
+    <button class="report-tab" data-tab="passed">Passed</button>
+    <button class="report-tab" data-tab="structure">Page Structure</button>
+    <button class="report-tab" data-tab="details">Details</button>
+  </nav>
+
+  <section id="filters" class="filters hidden">
+    <input type="text" id="searchFilter" placeholder="Filter by URL or issue type…" />
+    <select id="pageFilter" class="hidden">
+      <option value="">All pages</option>
+    </select>
+    <label class="overlay-toggle">
+      <input type="checkbox" id="overlayToggle" checked /> Show page overlays
+    </label>
+  </section>
+
+  <div id="navStatusBar" class="nav-status-bar hidden"></div>
+
+  <section id="findingsList" class="findings-list hidden" aria-live="polite"></section>
+
+  <section id="emptyState" class="empty-state">
+    <p>Choose a scan mode and press <strong>Start Scan</strong> to evaluate this page for WCAG 1.4.1 (Use of Color) violations.</p>
+  </section>
+
+  <footer id="exportBar" class="export-bar hidden">
+    <span class="export-label">Export report:</span>
+    <button class="export-btn" data-format="csv">CSV</button>
+    <button class="export-btn" data-format="xlsx">XLSX</button>
+    <button class="export-btn" data-format="pdf">PDF</button>
+    <button class="export-btn" data-format="html">HTML</button>
+    <button class="export-btn" data-format="json">JSON</button>
+  </footer>
+
+</div>
+
+<template id="findingTemplate">
+  <article class="finding-card" tabindex="0">
+    <div class="finding-header">
+      <span class="finding-severity"></span>
+      <span class="finding-guideline"></span>
+      <span class="finding-category"></span>
+    </div>
+    <p class="finding-description"></p>
+    <div class="finding-meta">
+      <div><b>Element:</b> <span class="finding-elementType"></span></div>
+      <div><b>Selector:</b> <code class="finding-selector"></code></div>
+      <div class="finding-page hidden"><b>Page:</b> <span class="finding-url"></span></div>
+    </div>
+    <details class="finding-details">
+      <summary>Recommendation &amp; details</summary>
+      <p class="finding-recommendation"></p>
+      <div class="finding-xpath"><b>XPath:</b> <code></code></div>
+      <div class="finding-id"><b>Finding ID:</b> <code></code></div>
+    </details>
+  </article>
+</template>
+
+<!-- Optional vendor libraries (see README for download instructions).
+     exporter.js feature-detects these and falls back to native
+     implementations when they are not present. -->
+<script src="libs/papaparse.min.js" onerror="this.remove()"></script>
+<script src="libs/xlsx.full.min.js" onerror="this.remove()"></script>
+<script src="libs/jspdf.umd.min.js" onerror="this.remove()"></script>
+<script src="libs/html2canvas.min.js" onerror="this.remove()"></script>
+
+<script src="exporter.js"></script>
+<script src="sidepanel.js"></script>
+</body>
+</html>
